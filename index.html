@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XmasSongs</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rot: #c0392b;
+      --dunkelrot: #922b21;
+      --gold: #f0c040;
+      --cremig: #fdf6e3;
+      --text: #2c1a0e;
+      --gruen: #1a5c1a;
+    }
+
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      background: var(--cremig);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ---- HAUPTSEITE ---- */
+    #hauptseite {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: var(--rot);
+      color: var(--gold);
+      text-align: center;
+      padding: 2rem 1rem 1.5rem;
+      position: relative;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      letter-spacing: 0.03em;
+      text-shadow: 1px 2px 4px rgba(0,0,0,0.4);
+    }
+
+    .header .sterne {
+      font-size: 1.4rem;
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.5rem;
+    }
+
+    .lied-liste {
+      list-style: none;
+      padding: 1rem;
+      flex: 1;
+    }
+
+    .lied-liste li {
+      margin-bottom: 0.6rem;
+    }
+
+    .lied-liste li button {
+      width: 100%;
+      padding: 1.1rem 1.2rem;
+      background: white;
+      border: 2px solid #e8d5b7;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1.1rem;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .lied-liste li button:active {
+      background: #fff3e0;
+      border-color: var(--gold);
+      transform: scale(0.98);
+    }
+
+    .lied-liste li button .icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .lied-liste li button .titel {
+      font-weight: bold;
+    }
+
+    .footer-deko {
+      text-align: center;
+      padding: 1rem;
+      font-size: 1.5rem;
+      color: var(--gruen);
+      letter-spacing: 0.4rem;
+    }
+
+    /* ---- LIEDSEITE ---- */
+    #liedseite {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .lied-header {
+      background: var(--dunkelrot);
+      color: var(--gold);
+      padding: 1rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .zurueck-btn {
+      background: rgba(255,255,255,0.15);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-family: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s;
+    }
+
+    .zurueck-btn:active {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .lied-header h2 {
+      font-size: 1.2rem;
+      line-height: 1.3;
+    }
+
+    .lied-inhalt {
+      padding: 1.5rem 1.2rem 3rem;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .strophe {
+      margin-bottom: 1.8rem;
+    }
+
+    .strophe-nr {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--rot);
+      margin-bottom: 0.4rem;
+      font-family: Arial, sans-serif;
+    }
+
+    .strophe p {
+      font-size: 1.15rem;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+
+    .refrain-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gruen);
+      margin-bottom: 0.4rem;
+      font-family: Arial, sans-serif;
+    }
+
+    .refrain {
+      background: rgba(192, 57, 43, 0.06);
+      border-left: 3px solid var(--rot);
+      padding: 0.8rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 1.8rem;
+    }
+
+    .refrain p {
+      font-size: 1.15rem;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HAUPTSEITE -->
+<div id="hauptseite">
+  <div class="header">
+    <div class="sterne">★ ★ ★</div>
+    <h1>XmasSongs</h1>
+  </div>
+  <ul class="lied-liste" id="lied-liste"></ul>
+  <div class="footer-deko">🎄 🕯️ 🎁 🎶</div>
+</div>
+
+<!-- LIEDSEITE -->
+<div id="liedseite">
+  <div class="lied-header">
+    <button class="zurueck-btn" onclick="zeigeHauptseite()">← Zurück</button>
+    <h2 id="lied-titel"></h2>
+  </div>
+  <div class="lied-inhalt" id="lied-inhalt"></div>
+</div>
+
+<script>
+const lieder = [
+  {
+    titel: "Stille Nacht",
+    icon: "🌟",
+    strophen: [
+      { typ: "strophe", nr: 1, text: "Stille Nacht, heilige Nacht,\nAlles schläft, einsam wacht\nNur das traute hochheilige Paar.\nHolder Knabe im lockigen Haar,\nSchlaf in himmlischer Ruh,\nSchlaf in himmlischer Ruh." },
+      { typ: "strophe", nr: 2, text: "Stille Nacht, heilige Nacht,\nHirten erst kundgemacht\nDurch der Engel Halleluja,\nTönt es laut von fern und nah:\nChrist, der Retter ist da,\nChrist, der Retter ist da!" },
+      { typ: "strophe", nr: 3, text: "Stille Nacht, heilige Nacht,\nGottes Sohn, o wie lacht\nLieb aus deinem göttlichen Mund,\nDa uns schlägt die rettende Stund.\nChrist, in deiner Geburt,\nChrist, in deiner Geburt!" }
+    ]
+  },
+  {
+    titel: "O Tannenbaum",
+    icon: "🎄",
+    strophen: [
+      { typ: "strophe", nr: 1, text: "O Tannenbaum, o Tannenbaum,\nWie treu sind deine Blätter!\nDu grünst nicht nur zur Sommerzeit,\nNein, auch im Winter, wenn es schneit.\nO Tannenbaum, o Tannenbaum,\nWie treu sind deine Blätter!" },
+      { typ: "strophe", nr: 2, text: "O Tannenbaum, o Tannenbaum,\nDu kannst mir sehr gefallen!\nWie oft hat nicht zur Weihnachtszeit\nEin Baum von dir mich hoch erfreut!\nO Tannenbaum, o Tannenbaum,\nDu kannst mir sehr gefallen!" },
+      { typ: "strophe", nr: 3, text: "O Tannenbaum, o Tannenbaum,\nDein Kleid will mich was lehren:\nDie Hoffnung und Beständigkeit\nGibt Mut und Kraft zu jeder Zeit.\nO Tannenbaum, o Tannenbaum,\nDein Kleid will mich was lehren." }
+    ]
+  },
+  {
+    titel: "Ihr Kinderlein kommet",
+    icon: "👶",
+    strophen: [
+      { typ: "strophe", nr: 1, text: "Ihr Kinderlein kommet, o kommet doch all!\nZur Krippe her kommet in Bethlehems Stall,\nUnd seht was in dieser hochheiligen Nacht\nDer Vater im Himmel für Freude uns macht." },
+      { typ: "strophe", nr: 2, text: "O seht in der Krippe im nächtlichen Stall,\nSeht hier bei des Lichtleins hellglänzendem Strahl\nIn reinlichen Windeln das himmlische Kind,\nViel schöner und holder als Engel es sind." },
+      { typ: "strophe", nr: 3, text: "Da liegt es — das Kindlein — auf Heu und auf Stroh;\nMaria und Josef betrachten es froh;\nDie redlichen Hirten knien betend davor,\nHoch oben schwebt jubelnd der himmlische Chor." }
+    ]
+  },
+  {
+    titel: "Leise rieselt der Schnee",
+    icon: "❄️",
+    strophen: [
+      { typ: "strophe", nr: 1, text: "Leise rieselt der Schnee,\nStill und starr liegt der See,\nWeihnachtlich glänzet der Wald:\nFreue dich, Christkind kommt bald!" },
+      { typ: "strophe", nr: 2, text: "In den Wipfeln der Tann\nSingt eine Amsel sodann,\nBleibt auch im Winter noch hier,\nSingt von der Freude uns für." },
+      { typ: "strophe", nr: 3, text: "Bald ist heilige Nacht,\nChor der Engel erwacht,\nHorch nur, wie lieblich es schallt:\nFreue dich, Christkind kommt bald!" }
+    ]
+  },
+  {
+    titel: "Kling Glöckchen",
+    icon: "🔔",
+    strophen: [
+      { typ: "refrain", text: "Kling, Glöckchen, klingelingeling,\nKling, Glöckchen, kling!\nLaßt mich ein, ihr Kinder,\nIst so kalt der Winter,\nÖffnet mir die Türen,\nLaßt mich nicht erfrieren!\nKling, Glöckchen, klingelingeling,\nKling, Glöckchen, kling!" },
+      { typ: "strophe", nr: 2, text: "Mädchen, hört, und Bübchen,\nMacht mir auf das Stübchen,\nBring euch viele Gaben,\nSollt euch dran erlaben,\nKinder, schenkt mir Liebe,\nMacht auf Herzenstübe!" },
+      { typ: "refrain", text: "Kling, Glöckchen, klingelingeling,\nKling, Glöckchen, kling!\nLaßt mich ein, ihr Kinder,\nIst so kalt der Winter,\nÖffnet mir die Türen,\nLaßt mich nicht erfrieren!\nKling, Glöckchen, klingelingeling,\nKling, Glöckchen, kling!" },
+      { typ: "strophe", nr: 3, text: "Bin ein kleines Kindlein,\nKomm aus dem Waldwaldwäldlein,\nHab für euch was mitgebracht,\nFreut euch auf die heilge Nacht,\nWeiß wo gute Kinder,\nHolen ihre Gaben!" }
+    ]
+  },
+  {
+    titel: "O du fröhliche",
+    icon: "✨",
+    strophen: [
+      { typ: "strophe", nr: 1, text: "O du fröhliche, o du selige,\nGnadenbringende Weihnachtszeit!\nWelt ging verloren, Christ ist geboren:\nFreue, freue dich, o Christenheit!" },
+      { typ: "strophe", nr: 2, text: "O du fröhliche, o du selige,\nGnadenbringende Weihnachtszeit!\nChrist ist erschienen, uns zu versühnen:\nFreue, freue dich, o Christenheit!" },
+      { typ: "strophe", nr: 3, text: "O du fröhliche, o du selige,\nGnadenbringende Weihnachtszeit!\nHimmlische Heere jauchzen dir Ehre:\nFreue, freue dich, o Christenheit!" }
+    ]
+  },
+  {
+    titel: "Süßer die Glocken nie klingen",
+    icon: "🎵",
+    strophen: [
+      { typ: "strophe", nr: 1, text: "Süßer die Glocken nie klingen\nAls zu der Weihnachtszeit;\nEngel voll Jubel sie singen\nVon Gottes Herrlichkeit." },
+      { typ: "strophe", nr: 2, text: "Hört wie aus allen Höhen\nHallt ihr melodisches Spiel!\nMöchte nun eiligst hingehen,\nWo ich die Liebsten gefühlt." },
+      { typ: "strophe", nr: 3, text: "Süßer die Glocken nie klingen,\nSüß hallt ihr lieblicher Ton,\nFrieden und Freude sie bringen,\nFrieden und Freude schon." }
+    ]
+  },
+  {
+    titel: "Lasst uns froh und munter sein",
+    icon: "🎉",
+    strophen: [
+      { typ: "refrain", text: "Lasst uns froh und munter sein\nUnd uns recht von Herzen freun!\nLustig, lustig, traleralera!\nBald ist Nikolausabend da,\nBald ist Nikolausabend da!" },
+      { typ: "strophe", nr: 2, text: "Dann stell ich den Teller auf,\nNikolaus legt sicher auf.\nLustig, lustig, traleralera!\nBald ist Nikolausabend da,\nBald ist Nikolausabend da!" },
+      { typ: "strophe", nr: 3, text: "Wenn ich schlaf, dann träume ich:\nJetzt bringt Nikolaus was für mich.\nLustig, lustig, traleralera!\nBald ist Nikolausabend da,\nBald ist Nikolausabend da!" },
+      { typ: "strophe", nr: 4, text: "Steh ich früh am Morgen auf,\nLauf ich schnell zum Teller rauf.\nLustig, lustig, traleralera!\nHeut ist Nikolausabend da,\nHeut ist Nikolausabend da!" }
+    ]
+  },
+  {
+    titel: "In der Weihnachtsbäckerei",
+    icon: "🍪",
+    strophen: [
+      { typ: "refrain", text: "In der Weihnachtsbäckerei\nGibt es manche Leckerei.\nZwischen Mehl und Milch\nMacht so manches Kind\nSich beim Backen über den Teig her.\nIn der Weihnachtsbäckerei,\nIn der Weihnachtsbäckerei!" },
+      { typ: "strophe", nr: 1, text: "Wir brauchen keine Bäckerei,\nDenn wenn wir mal Hunger schrei'n,\nBäckt uns Mama immer eine\nAnders heißt's dann bitte klein!\nFürs Butterplätzchen gut erprobt\nBraucht man auch noch was —\nMehr als Speck: Butter, Zucker, Mehl!\nSind die schönsten Sachen!" },
+      { typ: "refrain", text: "In der Weihnachtsbäckerei\nGibt es manche Leckerei.\nZwischen Mehl und Milch\nMacht so manches Kind\nSich beim Backen über den Teig her.\nIn der Weihnachtsbäckerei,\nIn der Weihnachtsbäckerei!" },
+      { typ: "strophe", nr: 2, text: "Wer will fleißige Hände sehn,\nDer muss zu den Kindern gehn.\nFlink und ohne Murren,\nRühren, kneten, formen sie.\nAch, wie duftet die Küche heut,\nNach Zimt und Vanille,\nStille Freude, Weihnachtszeit!\nAll das macht uns Freude!" }
+    ]
+  },
+  {
+    titel: "Es ist ein Ros entsprungen",
+    icon: "🌹",
+    strophen: [
+      { typ: "strophe", nr: 1, text: "Es ist ein Ros entsprungen\nAus einer Wurzel zart,\nAls uns die Alten sungen,\nAus Jesse kam die Art\nUnd hat ein Blümlein bracht\nMitten im kalten Winter\nWohl zu der halben Nacht." },
+      { typ: "strophe", nr: 2, text: "Das Röslein, das ich meine,\nDavon Jesajas sagt,\nIst Maria, die Reine,\nDie uns das Blümlein bracht.\nAus Gottes ewgem Rat\nHat sie ein Kind geboren\nWohl zu der halben Nacht." }
+    ]
+  },
+  {
+    titel: "Alle Jahre wieder",
+    icon: "⭐",
+    strophen: [
+      { typ: "strophe", nr: 1, text: "Alle Jahre wieder\nKommt das Christuskind\nAuf die Erde nieder,\nWo wir Menschen sind." },
+      { typ: "strophe", nr: 2, text: "Kehrt mit seinem Segen\nEin in jedes Haus,\nGeht auf allen Wegen\nMit uns ein und aus." },
+      { typ: "strophe", nr: 3, text: "Steht auch mir zur Seite\nStill und unerkannt,\nDaß es treu mich leite\nAn der lieben Hand." }
+    ]
+  }
+];
+
+const hauptseite = document.getElementById('hauptseite');
+const liedseite = document.getElementById('liedseite');
+const liedListe = document.getElementById('lied-liste');
+
+// Liste aufbauen
+lieder.forEach((lied, idx) => {
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.innerHTML = `<span class="icon">${lied.icon}</span><span class="titel">${lied.titel}</span>`;
+  btn.addEventListener('click', () => zeigeLied(idx));
+  li.appendChild(btn);
+  liedListe.appendChild(li);
+});
+
+function zeigeLied(idx) {
+  const lied = lieder[idx];
+  document.getElementById('lied-titel').textContent = lied.titel;
+
+  const inhalt = document.getElementById('lied-inhalt');
+  inhalt.innerHTML = '';
+
+  lied.strophen.forEach((block, i) => {
+    const div = document.createElement('div');
+    if (block.typ === 'refrain') {
+      div.className = 'refrain';
+      const label = document.createElement('div');
+      label.className = 'refrain-label';
+      label.textContent = 'Refrain';
+      const p = document.createElement('p');
+      p.textContent = block.text;
+      div.appendChild(label);
+      div.appendChild(p);
+    } else {
+      div.className = 'strophe';
+      const label = document.createElement('div');
+      label.className = 'strophe-nr';
+      label.textContent = block.nr + '. Strophe';
+      const p = document.createElement('p');
+      p.textContent = block.text;
+      div.appendChild(label);
+      div.appendChild(p);
+    }
+    inhalt.appendChild(div);
+  });
+
+  hauptseite.style.display = 'none';
+  liedseite.style.display = 'flex';
+  liedseite.scrollTop = 0;
+  inhalt.scrollTop = 0;
+}
+
+function zeigeHauptseite() {
+  liedseite.style.display = 'none';
+  hauptseite.style.display = 'flex';
+}
+</script>
+</body>
+</html>
