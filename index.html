@@ -164,7 +164,7 @@
     }
 
     .strophe p {
-      font-size: 1.15rem;
+      font-size: var(--lied-schrift, 1.15rem);
       line-height: 1.8;
       white-space: pre-line;
     }
@@ -187,9 +187,39 @@
     }
 
     .refrain p {
-      font-size: 1.15rem;
+      font-size: var(--lied-schrift, 1.15rem);
       line-height: 1.8;
       white-space: pre-line;
+    }
+
+    .schrift-steuerung {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .schrift-btn {
+      background: rgba(255,255,255,0.15);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      border-radius: 8px;
+      width: 2.4rem;
+      height: 2.4rem;
+      font-size: 1.3rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .schrift-btn:active {
+      background: rgba(255,255,255,0.3);
     }
   </style>
 </head>
@@ -210,6 +240,10 @@
   <div class="lied-header">
     <button class="zurueck-btn" onclick="zeigeHauptseite()">← Zurück</button>
     <h2 id="lied-titel"></h2>
+    <div class="schrift-steuerung">
+      <button class="schrift-btn" onclick="schriftAendern(-1)" aria-label="Schrift kleiner">−</button>
+      <button class="schrift-btn" onclick="schriftAendern(+1)" aria-label="Schrift größer">+</button>
+    </div>
   </div>
   <div class="lied-inhalt" id="lied-inhalt"></div>
 </div>
@@ -374,6 +408,22 @@ function zeigeHauptseite() {
   liedseite.style.display = 'none';
   hauptseite.style.display = 'flex';
 }
+
+const SCHRIFT_STUFEN = [0.85, 0.95, 1.05, 1.15, 1.3, 1.5, 1.75, 2.0];
+const SCHRIFT_DEFAULT = 3; // Index auf 1.15rem
+let schriftIdx = parseInt(localStorage.getItem('xmas-schrift') ?? SCHRIFT_DEFAULT, 10);
+
+function schriftAnwenden() {
+  document.documentElement.style.setProperty('--lied-schrift', SCHRIFT_STUFEN[schriftIdx] + 'rem');
+}
+
+function schriftAendern(delta) {
+  schriftIdx = Math.max(0, Math.min(SCHRIFT_STUFEN.length - 1, schriftIdx + delta));
+  localStorage.setItem('xmas-schrift', schriftIdx);
+  schriftAnwenden();
+}
+
+schriftAnwenden();
 </script>
 </body>
 </html>
