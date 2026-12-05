@@ -23,6 +23,52 @@
       min-height: 100vh;
     }
 
+    /* ---- HOST-BANNER (Hauptseite) ---- */
+    .host-banner {
+      background: var(--gruen);
+      color: #fff;
+      padding: 0.8rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .host-banner .room-label {
+      font-size: 0.9rem;
+      flex: 1;
+    }
+
+    .host-banner .raum-code {
+      font-weight: bold;
+      letter-spacing: 0.15em;
+    }
+
+    .teilen-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.5);
+      color: #fff;
+      border-radius: 6px;
+      padding: 0.4rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .teilen-btn:active { background: rgba(255,255,255,0.35); }
+
+    /* ---- GAST-BANNER ---- */
+    .gast-banner {
+      background: #1a3a6b;
+      color: #fff;
+      padding: 0.6rem 1rem;
+      font-size: 0.9rem;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
     /* ---- HAUPTSEITE ---- */
     #hauptseite {
       display: flex;
@@ -35,7 +81,6 @@
       color: var(--gold);
       text-align: center;
       padding: 2rem 1rem 1.5rem;
-      position: relative;
     }
 
     .header h1 {
@@ -85,14 +130,8 @@
       transform: scale(0.98);
     }
 
-    .lied-liste li button .icon {
-      font-size: 1.4rem;
-      flex-shrink: 0;
-    }
-
-    .lied-liste li button .titel {
-      font-weight: bold;
-    }
+    .lied-liste li button .icon { font-size: 1.4rem; flex-shrink: 0; }
+    .lied-liste li button .titel { font-weight: bold; }
 
     .footer-deko {
       text-align: center;
@@ -135,13 +174,16 @@
       transition: background 0.15s;
     }
 
-    .zurueck-btn:active {
-      background: rgba(255,255,255,0.3);
-    }
+    .zurueck-btn:active { background: rgba(255,255,255,0.3); }
 
     .lied-header h2 {
       font-size: 1.2rem;
       line-height: 1.3;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .lied-inhalt {
@@ -150,9 +192,7 @@
       overflow-y: auto;
     }
 
-    .strophe {
-      margin-bottom: 1.8rem;
-    }
+    .strophe { margin-bottom: 1.8rem; }
 
     .strophe-nr {
       font-size: 0.75rem;
@@ -196,7 +236,6 @@
       display: flex;
       align-items: center;
       gap: 0.4rem;
-      margin-left: auto;
       flex-shrink: 0;
     }
 
@@ -218,8 +257,29 @@
       flex-shrink: 0;
     }
 
-    .schrift-btn:active {
-      background: rgba(255,255,255,0.3);
+    .schrift-btn:active { background: rgba(255,255,255,0.3); }
+
+    /* ---- TOAST ---- */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(4rem);
+      background: #222;
+      color: #fff;
+      padding: 0.7rem 1.4rem;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
@@ -231,6 +291,11 @@
     <div class="sterne">★ ★ ★</div>
     <h1>XmasSongs</h1>
   </div>
+  <div id="host-banner" class="host-banner" style="display:none">
+    <span class="room-label">🏠 Host · Raum: <span class="raum-code" id="raum-code-anzeige"></span></span>
+    <button class="teilen-btn" onclick="gastLinkKopieren()">🔗 Gäste-Link kopieren</button>
+  </div>
+  <div id="gast-banner-haupt" class="gast-banner" style="display:none">🎵 Live-Modus — du folgst dem Host</div>
   <ul class="lied-liste" id="lied-liste"></ul>
   <div class="footer-deko">🎄 🕯️ 🎁 🎶</div>
 </div>
@@ -245,10 +310,47 @@
       <button class="schrift-btn" onclick="schriftAendern(+1)" aria-label="Schrift größer">+</button>
     </div>
   </div>
+  <div id="gast-banner-lied" class="gast-banner" style="display:none">🎵 Live-Modus — du folgst dem Host</div>
   <div class="lied-inhalt" id="lied-inhalt"></div>
 </div>
 
+<div id="toast"></div>
+
+<!-- Firebase (compat, kein Bundler nötig) -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
 <script>
+// ---- Firebase Init ----
+firebase.initializeApp({
+  apiKey: "AIzaSyDTvTMCV52Bin_caabVZnkZYrWy2GOQZhQ",
+  authDomain: "xmassongs-accfc.firebaseapp.com",
+  databaseURL: "https://xmassongs-accfc-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "xmassongs-accfc",
+  storageBucket: "xmassongs-accfc.firebasestorage.app",
+  messagingSenderId: "225003590897",
+  appId: "1:225003590897:web:9d19b1d4f5308af2a78550"
+});
+const db = firebase.database();
+
+// ---- URL-Parameter ----
+const params = new URLSearchParams(location.search);
+let roomId = params.get('room');
+const isHost = params.has('host');
+
+function genRoomId() {
+  return Math.random().toString(36).slice(2, 8).toUpperCase();
+}
+
+// Host bekommt automatisch einen Raum, falls keiner in der URL
+if (isHost && !roomId) {
+  roomId = genRoomId();
+  const url = new URL(location.href);
+  url.searchParams.set('room', roomId);
+  history.replaceState({}, '', url.toString());
+}
+
+// ---- Lied-Daten ----
 const lieder = [
   {
     titel: "Stille Nacht",
@@ -353,20 +455,25 @@ const lieder = [
   }
 ];
 
+// ---- DOM-Referenzen ----
 const hauptseite = document.getElementById('hauptseite');
-const liedseite = document.getElementById('liedseite');
-const liedListe = document.getElementById('lied-liste');
+const liedseite  = document.getElementById('liedseite');
+const liedListe  = document.getElementById('lied-liste');
 
-// Liste aufbauen
+// ---- Lied-Liste aufbauen ----
 lieder.forEach((lied, idx) => {
-  const li = document.createElement('li');
+  const li  = document.createElement('li');
   const btn = document.createElement('button');
   btn.innerHTML = `<span class="icon">${lied.icon}</span><span class="titel">${lied.titel}</span>`;
-  btn.addEventListener('click', () => zeigeLied(idx));
+  btn.addEventListener('click', () => {
+    zeigeLied(idx);
+    if (isHost && roomId) syncSchreiben(idx);
+  });
   li.appendChild(btn);
   liedListe.appendChild(li);
 });
 
+// ---- Navigation ----
 function zeigeLied(idx) {
   const lied = lieder[idx];
   document.getElementById('lied-titel').textContent = lied.titel;
@@ -374,7 +481,7 @@ function zeigeLied(idx) {
   const inhalt = document.getElementById('lied-inhalt');
   inhalt.innerHTML = '';
 
-  lied.strophen.forEach((block, i) => {
+  lied.strophen.forEach(block => {
     const div = document.createElement('div');
     if (block.typ === 'refrain') {
       div.className = 'refrain';
@@ -399,18 +506,19 @@ function zeigeLied(idx) {
   });
 
   hauptseite.style.display = 'none';
-  liedseite.style.display = 'flex';
-  liedseite.scrollTop = 0;
+  liedseite.style.display  = 'flex';
   inhalt.scrollTop = 0;
 }
 
 function zeigeHauptseite() {
-  liedseite.style.display = 'none';
+  liedseite.style.display  = 'none';
   hauptseite.style.display = 'flex';
+  if (isHost && roomId) syncSchreiben(-1);
 }
 
+// ---- Schriftgröße ----
 const SCHRIFT_STUFEN = [0.85, 0.95, 1.05, 1.15, 1.3, 1.5, 1.75, 2.0];
-const SCHRIFT_DEFAULT = 3; // Index auf 1.15rem
+const SCHRIFT_DEFAULT = 3;
 let schriftIdx = parseInt(localStorage.getItem('xmas-schrift') ?? SCHRIFT_DEFAULT, 10);
 
 function schriftAnwenden() {
@@ -424,6 +532,51 @@ function schriftAendern(delta) {
 }
 
 schriftAnwenden();
+
+// ---- Toast ----
+function zeigeToast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ---- Firebase Sync ----
+function syncSchreiben(songIdx) {
+  db.ref('rooms/' + roomId).set({ song: songIdx, ts: Date.now() });
+}
+
+function gastLinkKopieren() {
+  const url = new URL(location.href);
+  url.searchParams.set('room', roomId);
+  url.searchParams.delete('host');
+  navigator.clipboard.writeText(url.toString())
+    .then(() => zeigeToast('✓ Link kopiert!'))
+    .catch(() => zeigeToast(url.toString()));
+}
+
+// ---- UI je nach Rolle ----
+if (isHost && roomId) {
+  document.getElementById('host-banner').style.display = 'flex';
+  document.getElementById('raum-code-anzeige').textContent = roomId;
+  syncSchreiben(-1);
+}
+
+if (!isHost && roomId) {
+  document.getElementById('gast-banner-haupt').style.display = 'block';
+  document.getElementById('gast-banner-lied').style.display  = 'block';
+
+  db.ref('rooms/' + roomId).on('value', snap => {
+    const data = snap.val();
+    if (!data) return;
+    if (data.song >= 0 && data.song < lieder.length) {
+      zeigeLied(data.song);
+    } else {
+      liedseite.style.display  = 'none';
+      hauptseite.style.display = 'flex';
+    }
+  });
+}
 </script>
 </body>
 </html>
