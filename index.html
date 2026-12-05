@@ -508,6 +508,12 @@ function zeigeLied(idx) {
   hauptseite.style.display = 'none';
   liedseite.style.display  = 'flex';
   inhalt.scrollTop = 0;
+  letzterBlock = 0;
+
+  if (isHost) {
+    inhalt.removeEventListener('scroll', hostScrollHandler);
+    inhalt.addEventListener('scroll', hostScrollHandler, { passive: true });
+  }
 }
 
 function zeigeHauptseite() {
@@ -542,8 +548,43 @@ function zeigeToast(text) {
 }
 
 // ---- Firebase Sync ----
-function syncSchreiben(songIdx) {
-  db.ref('rooms/' + roomId).set({ song: songIdx, ts: Date.now() });
+let aktiverSongIdx = -1;
+
+function syncSchreiben(songIdx, blockIdx) {
+  aktiverSongIdx = songIdx;
+  db.ref('rooms/' + roomId).set({ song: songIdx, block: blockIdx ?? 0, ts: Date.now() });
+}
+
+// Host: erkennt welche Strophe gerade im Blickfeld ist (anhand Bildschirm-Mitte)
+let scrollTimer = null;
+let letzterBlock = -1;
+
+function hostScrollHandler() {
+  if (!isHost || !roomId || aktiverSongIdx < 0) return;
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => {
+    const blocks = document.querySelectorAll('#lied-inhalt > .strophe, #lied-inhalt > .refrain');
+    const viewMid = window.innerHeight / 2;
+    let besterIdx = 0, kleinsteDistanz = Infinity;
+    blocks.forEach((el, i) => {
+      const rect = el.getBoundingClientRect();
+      const elMid = rect.top + rect.height / 2;
+      const dist = Math.abs(elMid - viewMid);
+      if (dist < kleinsteDistanz) { kleinsteDistanz = dist; besterIdx = i; }
+    });
+    if (besterIdx !== letzterBlock) {
+      letzterBlock = besterIdx;
+      syncSchreiben(aktiverSongIdx, besterIdx);
+    }
+  }, 200);
+}
+
+// Gast: scrollt zur entsprechenden Strophe
+function gastScrollZuBlock(blockIdx) {
+  const blocks = document.querySelectorAll('#lied-inhalt > .strophe, #lied-inhalt > .refrain');
+  if (blocks[blockIdx]) {
+    blocks[blockIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 function gastLinkKopieren() {
@@ -566,12 +607,21 @@ if (!isHost && roomId) {
   document.getElementById('gast-banner-haupt').style.display = 'block';
   document.getElementById('gast-banner-lied').style.display  = 'block';
 
+  let gastAktiverSong = -1;
+
   db.ref('rooms/' + roomId).on('value', snap => {
     const data = snap.val();
     if (!data) return;
     if (data.song >= 0 && data.song < lieder.length) {
-      zeigeLied(data.song);
+      if (data.song !== gastAktiverSong) {
+        gastAktiverSong = data.song;
+        zeigeLied(data.song);
+      }
+      if (data.block != null) {
+        setTimeout(() => gastScrollZuBlock(data.block), 300);
+      }
     } else {
+      gastAktiverSong = -1;
       liedseite.style.display  = 'none';
       hauptseite.style.display = 'flex';
     }
