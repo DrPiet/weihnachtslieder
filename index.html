@@ -511,14 +511,15 @@ function zeigeLied(idx) {
   letzterBlock = 0;
 
   if (isHost) {
-    inhalt.removeEventListener('scroll', hostScrollHandler);
-    inhalt.addEventListener('scroll', hostScrollHandler, { passive: true });
+    window.removeEventListener('scroll', hostScrollHandler);
+    window.addEventListener('scroll', hostScrollHandler, { passive: true });
   }
 }
 
 function zeigeHauptseite() {
   liedseite.style.display  = 'none';
   hauptseite.style.display = 'flex';
+  window.removeEventListener('scroll', hostScrollHandler);
   if (isHost && roomId) syncSchreiben(-1);
 }
 
@@ -581,10 +582,12 @@ function hostScrollHandler() {
 
 // Gast: scrollt zur entsprechenden Strophe
 function gastScrollZuBlock(blockIdx) {
-  const blocks = document.querySelectorAll('#lied-inhalt > .strophe, #lied-inhalt > .refrain');
-  if (blocks[blockIdx]) {
-    blocks[blockIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  requestAnimationFrame(() => {
+    const blocks = document.querySelectorAll('#lied-inhalt > .strophe, #lied-inhalt > .refrain');
+    if (blocks[blockIdx]) {
+      blocks[blockIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
 }
 
 function gastLinkKopieren() {
@@ -618,7 +621,7 @@ if (!isHost && roomId) {
         zeigeLied(data.song);
       }
       if (data.block != null) {
-        setTimeout(() => gastScrollZuBlock(data.block), 300);
+        setTimeout(() => gastScrollZuBlock(data.block), 500);
       }
     } else {
       gastAktiverSong = -1;
